@@ -1,0 +1,12 @@
+{
+  "id": "deepgram",
+  "enabledByDefault": true,
+  "contracts": {
+    "mediaUnderstandingProviders": ["deepgram"]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

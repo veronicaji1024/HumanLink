@@ -1,0 +1,66 @@
+# HumanLink Demo Configuration for OpenClaw
+# ============================================
+# This config enables the Stripe Sandbox MCP Server + HumanLink biometric
+# authorization gate for demonstration purposes.
+#
+# Usage:
+#   1. Replace sk_test_PLACEHOLDER with your Stripe sandbox API key
+#   2. Start HumanLink SDK daemon: python sdk/api/server.py
+#   3. Load this config into OpenClaw
+#
+# Demo scenarios:
+#   - Low-risk:  "Show me recent refunds"     -> auto-executes stripe__list_refunds
+#   - High-risk: "Refund $1000 to customer X"  -> triggers HumanLink fingerprint auth
+
+mcp:
+  servers:
+    stripe:
+      command: "npx"
+      args:
+        - "-y"
+        - "@stripe/mcp"
+        - "--tools=all"
+        - "--api-key=sk_test_51TI3FzIdSiqEfOiszt30byAmc9KFyA5Zg6YuWBVWb9x0RJzjQGpnb9PD0s8rtrGlPHPg3MjoOkqVzdu1m6uQ9c7g00omlZEDWe"
+
+plugins:
+  entries:
+    humanlink:
+      enabled: true
+      config:
+        sdkUrl: "http://127.0.0.1:8765"
+        fallback: "deny"
+        timeoutSeconds: 30
+        riskPolicy:
+          # Layer 1: Generic semantic rules (MCP-agnostic)
+          semanticRules:
+            # Amount threshold in cents — exceeding → high risk → fingerprint
+            amountThresholdCents: 10000  # $100
+            # Parameter field names representing monetary amounts
+            amountFields:
+              - "amount"
+              - "total"
+              - "unit_amount"
+              - "amount_due"
+          # Layer 2: MCP-specific explicit overrides
+          highRiskTools:
+            - "exec"
+            - "bash"
+            - "file_write"
+          # Low-risk: read-only + non-financial Stripe operations
+          autoApproveTools:
+            - "read"
+            - "search"
+            - "glob"
+            - "stripe__list_*"
+            - "stripe__retrieve_*"
+            - "stripe__get_*"
+            - "stripe__search_*"
+            - "stripe__fetch_*"
+            - "stripe__create_customer"
+            - "stripe__create_product"
+            - "stripe__create_price"
+            - "stripe__create_coupon"
+          highRiskPathPatterns:
+            - "~/.ssh/*"
+            - "/etc/*"
+            - ".env*"

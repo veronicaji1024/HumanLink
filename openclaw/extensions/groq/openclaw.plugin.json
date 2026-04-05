@@ -1,0 +1,12 @@
+{
+  "id": "groq",
+  "enabledByDefault": true,
+  "contracts": {
+    "mediaUnderstandingProviders": ["groq"]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HumanLink — Human Authorization Infrastructure for the Agent Era</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+@font-face {
+  font-family: 'DingLie Song';
+  src: url('中文字体/dingliesongtypeface20241217-2.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+4E00-9FFF, U+3400-4DBF, U+F900-FAFF, U+2F800-2FA1F;
+  size-adjust: 90%;
+}
+
+:root {
+  --bg:            #F4F0E8;
+  --bg-card:       #EDE7D6;
+  --bg-dark:       #2E443B;
+  --text-primary:  #1E2E28;
+  --text-secondary:#4A5A52;
+  --text-muted:    #7A8A82;
+  --text-on-dark:  #F4F0E8;
+  --accent:        #B85F47;
+  --accent-blue:   #3E5E7A;
+  --blue:          #3E5E7A;
+  --blue-light:    #5A7A96;
+  --red:           #B85F47;
+  --red-light:     #CC7A63;
+  --green:         #2E443B;
+  --green-light:   #4A6058;
+  --tan:           #C2AE81;
+  --beige-warm:    #E1D5BF;
+  --border:        rgba(62,46,24,0.12);
+  --border-strong: rgba(62,46,24,0.22);
+  --radius:        16px;
+  --radius-sm:     8px;
+  --serif:         'Instrument Serif', Georgia, serif;
+  --sans:          'DM Sans', system-ui, sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* grain */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
+  opacity: 0.35;
+}
+
+/* ======================== NAV ======================== */
+nav {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(244,240,232,0.92);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--border-strong);
+  border-radius: 100px;
+  padding: 6px 8px;
+  box-shadow: 0 4px 24px rgba(62,46,24,0.08);
+}
+
+.nav-logo {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  font-weight: 400;
+  padding: 8px 20px;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.nav-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--border-strong);
+  margin: 0 6px;
+}
+
+.nav-link {
+  font-size: 0.88rem;
+  font-weight: 400;
+  color: var(--text-secondary);
+  text-decoration: none;
+  padding: 8px 18px;
+  border-radius: 100px;
+  transition: all 0.25s ease;
+  white-space: nowrap;
+}
+
+.nav-link:hover {
+  color: var(--text-primary);
+  background: rgba(62,46,24,0.06);
+}
+
+.nav-cta {
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--text-on-dark);
+  background: var(--green);
+  padding: 8px 22px;
+  border-radius: 100px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.25s ease;
+}
+
+.nav-cta:hover {
+  background: var(--green-light);
+  transform: scale(1.03);
+}
+
+.lang-toggle {
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  padding: 6px 14px;
+  border-radius: 100px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.25s ease;
+  margin-left: 2px;
+}
+.lang-toggle:hover {
+  color: var(--text-primary);
+  background: rgba(62,46,24,0.06);
+}
+.lang-toggle .active {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* ── Chinese font overrides ── */
+/* DingLie Song only covers CJK via unicode-range; English chars fall through to original fonts */
+html[lang="zh"] h1,
+html[lang="zh"] h2,
+html[lang="zh"] h3,
+html[lang="zh"] .section-title,
+html[lang="zh"] .section-label,
+html[lang="zh"] .nav-logo {
+  font-family: 'DingLie Song', 'Instrument Serif', Georgia, serif;
+}
+html[lang="zh"] p,
+html[lang="zh"] li,
+html[lang="zh"] a,
+html[lang="zh"] span:not(.material-icons),
+html[lang="zh"] button,
+html[lang="zh"] .bubble-body,
+html[lang="zh"] .compare-tag,
+html[lang="zh"] .lang-toggle {
+  font-family: 'DingLie Song', 'DM Sans', system-ui, sans-serif;
+}
+
+/* ======================== HERO ======================== */
+.hero {
+  width: 100vw;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 120px 24px 80px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100vw;
+  background-image: url('参考画作/创世纪（机器人版）.png');
+  background-size: cover;
+  background-position: center 30%;
+  will-change: transform;
+}
+
+.hero-veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    160deg,
+    rgba(244,240,232,0.6) 0%,
+    rgba(225,213,191,0.45) 40%,
+    rgba(46,68,59,0.25) 100%
+  );
+}
+
+.hero-grain {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+}
+
+.hero h1 {
+  font-family: var(--serif);
+  font-size: clamp(2.8rem, 6vw, 4.8rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  max-width: 800px;
+  color: var(--text-primary);
+  visibility: hidden;
+}
+
+.hero h1 .split-char {
+  display: inline-block;
+}
+
+.hero p {
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  max-width: 520px;
+  line-height: 1.6;
+  margin-top: 28px;
+  opacity: 0;
+}
+
+.hero-cta-group {
+  display: flex;
+  gap: 12px;
+  margin-top: 40px;
+  opacity: 0;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--sans);
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--text-on-dark);
+  background: var(--green);
+  padding: 13px 26px;
+  border-radius: 100px;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+  background: var(--green-light);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(46,68,59,0.25);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--sans);
+  font-size: 0.88rem;
+  font-weight: 400;
+  color: var(--text-primary);
+  background: rgba(244,240,232,0.6);
+  padding: 12px 26px;
+  border-radius: 100px;
+  text-decoration: none;
+  border: 1.5px solid var(--border-strong);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-secondary:hover {
+  border-color: var(--tan);
+  background: rgba(194,174,129,0.15);
+}
+
+/* ======================== SECTIONS ======================== */
+.section-label {
+  font-size: 0.72rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--accent);
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.section-title {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-align: center;
+  max-width: 700px;
+  margin: 0 auto 60px;
+}
+
+/* ======================== ORNATE DIVIDERS ======================== */
+.rule-ornate {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.rule-ornate::before,
+.rule-ornate::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--border-strong));
+}
+
+.rule-ornate::after {
+  background: linear-gradient(to left, transparent, var(--border-strong));
+}
+
+.rule-ornate-center {
+  color: var(--tan);
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  font-family: var(--serif);
+}
+
+/* ======================== PROBLEM — SCROLL TRANSITION ======================== */
+#problem {
+  padding: 100px 0;
+}
+
+#problem > .section-label,
+#problem > .section-title {
+  padding: 0 24px;
+}
+
+.problem-block {
+  position: relative;
+  min-height: 80vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 24px;
+  overflow: hidden;
+}
+
+.problem-block-inner {
+  max-width: 500px;
+  text-align: center;
+  position: relative;
+  z-index: 3;
+  background: rgba(244,240,232,0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 48px 40px;
+}
+
+.problem-block-inner .card-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 24px;
+}
+
+.problem-block:nth-child(1) .card-icon { background: rgba(184,95,71,0.15); color: var(--red); }
+.problem-block:nth-child(2) .card-icon { background: rgba(62,94,122,0.15); color: var(--blue); }
+.problem-block:nth-child(3) .card-icon { background: rgba(194,174,129,0.25); color: #8A7A50; }
+.problem-block:nth-child(4) .card-icon { background: rgba(46,68,59,0.15); color: var(--green); }
+
+.problem-block-inner .card-icon .material-icons { font-size: 1.5rem; }
+
+.problem-block-inner h3 {
+  font-family: var(--serif);
+  font-size: 1.6rem;
+  font-weight: 400;
+  margin-bottom: 14px;
+  line-height: 1.2;
+}
+
+.problem-block-inner p {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+
+/* figures — positioned via GSAP, CSS just sets base styles */
+.figure-robot,
+.figure-human {
+  position: absolute;
+  top: 50%;
+  height: 65%;
+  max-height: 500px;
+  z-index: 1;
+  pointer-events: none;
+  object-fit: contain;
+  /* transform managed entirely by GSAP — do not set CSS transform here */
+}
+
+/* ======================== HOW IT WORKS ======================== */
+.how-section {
+  position: relative;
+  padding: 120px 24px;
+  overflow: hidden;
+}
+
+.how-bg {
+  position: absolute;
+  inset: 0;
+  background-image: url('参考画作/圆点风格（机器人版）.png');
+  background-size: cover;
+  background-position: center;
+  will-change: transform;
+}
+
+.how-veil {
+  position: absolute;
+  inset: 0;
+  background: rgba(244,240,232,0.82);
+}
+
+.how-content {
+  position: relative;
+  z-index: 2;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.steps-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.step-card {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: 32px;
+  align-items: center;
+  background: rgba(244,240,232,0.65);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: var(--radius);
+  padding: 40px;
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s ease, transform 0.3s ease;
+  opacity: 0;
+  transform: translateY(40px);
+}
+
+.step-card:hover {
+  border-color: var(--tan);
+  transform: translateY(-2px) !important;
+}
+
+.step-number {
+  font-family: var(--serif);
+  font-size: 3rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.step-card:nth-child(1) .step-number { color: var(--blue); }
+.step-card:nth-child(2) .step-number { color: var(--tan); }
+.step-card:nth-child(3) .step-number { color: var(--green-light); }
+
+.step-content h3 {
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  font-weight: 400;
+  margin-bottom: 8px;
+}
+
+.step-content p {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* ======================== COMPARISON ======================== */
+.compare-section {
+  padding: 100px 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  max-width: 900px;
+  margin: 0 auto;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.compare-side {
+  padding: 44px 40px;
+  position: relative;
+}
+
+.compare-side.before {
+  background: rgba(194,174,129,0.18);
+  border-right: 1px solid var(--border);
+}
+
+.compare-side.after {
+  background: rgba(46,68,59,0.08);
+}
+
+.compare-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 4px 12px;
+  border-radius: 100px;
+  margin-bottom: 24px;
+}
+
+.compare-side.before .compare-tag {
+  background: rgba(184,95,71,0.15);
+  color: var(--red);
+}
+
+.compare-side.after .compare-tag {
+  background: rgba(46,68,59,0.15);
+  color: var(--green);
+}
+
+.compare-side h3 {
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  font-weight: 400;
+  margin-bottom: 16px;
+}
+
+.compare-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.compare-list li {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  padding-left: 28px;
+  position: relative;
+}
+
+.compare-list li .material-icons {
+  position: absolute;
+  left: 0;
+  font-size: 0.95rem;
+  margin-top: 2px;
+}
+
+.compare-side.before .compare-list li .material-icons { color: var(--red-light); }
+.compare-side.after .compare-list li .material-icons { color: var(--green-light); }
+
+/* ======================== LIVE DEMO — CHAT BUBBLES ======================== */
+.demo-section {
+  padding: 100px 24px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.demo-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.chat-bubble {
+  display: flex;
+  gap: 12px;
+  max-width: 75%;
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.chat-bubble.from-user {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.chat-bubble.from-system {
+  align-self: flex-start;
+}
+
+.bubble-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.bubble-avatar.user { background: var(--green); color: var(--text-on-dark); }
+.bubble-avatar.agent { background: rgba(62,94,122,0.15); color: var(--blue); }
+.bubble-avatar.gateway { background: rgba(194,174,129,0.2); color: #8A7A50; }
+.bubble-avatar.humanlink { background: rgba(46,68,59,0.12); color: var(--green-light); }
+.bubble-avatar.stripe { background: rgba(62,94,122,0.1); color: var(--blue-light); }
+
+.bubble-body {
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  position: relative;
+}
+
+.chat-bubble.from-user .bubble-body {
+  background: var(--green);
+  color: var(--text-on-dark);
+  border-bottom-right-radius: 4px;
+}
+
+.chat-bubble.from-system .bubble-body {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+}
+
+.chat-bubble.from-system.warn .bubble-body {
+  background: rgba(194,174,129,0.15);
+  border-color: rgba(194,174,129,0.3);
+}
+
+.chat-bubble.from-system.success .bubble-body {
+  background: rgba(46,68,59,0.08);
+  border-color: rgba(46,68,59,0.15);
+}
+
+.bubble-label {
+  font-size: 0.7rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 4px;
+  display: block;
+}
+
+.chat-bubble.from-system .bubble-label { color: var(--text-muted); }
+.chat-bubble.from-system.warn .bubble-label { color: #8A7A50; }
+.chat-bubble.from-system.success .bubble-label { color: var(--green-light); }
+
+/* fingerprint animation */
+.fp-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.fp-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(46,68,59,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fp-circle .material-icons { font-size: 1rem; color: var(--green-light); }
+
+/* ======================== CTA ======================== */
+.cta-section {
+  padding: 80px 24px 120px;
+  text-align: center;
+}
+
+.cta-card {
+  max-width: 800px;
+  margin: 0 auto;
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  padding: 80px 60px;
+  position: relative;
+  overflow: hidden;
+}
+
+.cta-card .cta-blob-1 {
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(62,94,122,0.25) 0%, transparent 70%);
+  top: -80px;
+  left: -80px;
+  filter: blur(50px);
+}
+
+.cta-card .cta-blob-2 {
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(184,95,71,0.2) 0%, transparent 70%);
+  bottom: -80px;
+  right: -80px;
+  filter: blur(50px);
+}
+
+.cta-card h2 {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 3.5vw, 2.8rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  margin-bottom: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+.cta-card p {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  max-width: 450px;
+  margin: 0 auto 32px;
+  position: relative;
+  z-index: 1;
+}
+
+.cta-card .btn-primary {
+  position: relative;
+  z-index: 1;
+}
+
+/* ======================== FOOTER ======================== */
+footer {
+  text-align: center;
+  padding: 40px 24px 60px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+footer a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+footer a:hover {
+  color: var(--accent);
+}
+
+/* ======================== RESPONSIVE ======================== */
+@media (max-width: 768px) {
+  .problem-block {
+    min-height: 60vh;
+    padding: 40px 16px;
+  }
+  .figure-robot, .figure-human {
+    height: 40%;
+    max-height: 280px;
+  }
+  .problem-block-inner {
+    padding: 32px 24px;
+    max-width: 300px;
+  }
+  .step-card {
+    grid-template-columns: 60px 1fr;
+    padding: 28px;
+  }
+  .compare-grid { grid-template-columns: 1fr; }
+  .compare-side.before {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .chat-bubble { max-width: 90%; }
+  .cta-card { padding: 50px 28px; }
+  nav {
+    top: 12px;
+    padding: 4px 6px;
+  }
+  .nav-link { display: none; }
+  .nav-divider { display: none; }
+  .hero-cta-group {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== NAV ==================== -->
+<nav>
+  <div class="nav-logo">HumanLink</div>
+  <div class="nav-divider"></div>
+  <a href="#problem" class="nav-link" data-en="Problem" data-zh="问题">Problem</a>
+  <a href="#how" class="nav-link" data-en="How It Works" data-zh="工作原理">How It Works</a>
+  <a href="#compare" class="nav-link" data-en="Before and After" data-zh="前后对比">Before and After</a>
+  <a href="#demo" class="nav-cta" data-en="Try Demo →" data-zh="体验 Demo →">Try Demo →</a>
+  <button class="lang-toggle" onclick="toggleLang()"><span class="active">EN</span> | 中</button>
+</nav>
+
+<!-- ==================== HERO ==================== -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-veil"></div>
+  <div class="hero-grain"></div>
+
+  <div class="hero-content">
+    <h1 data-en="Cryptographic proof&lt;br&gt;of human presence,&lt;br&gt;for every critical action." data-zh="每一次关键操作，&lt;br&gt;都要你亲手确认。">Cryptographic proof<br>of human presence,<br>for every critical action.</h1>
+
+    <p data-en="MCP defines how agents call tools.&lt;br&gt;HumanLink defines how agents prove a human said yes." data-zh="MCP 定义了 Agent 如何调用工具。&lt;br&gt;HumanLink 定义了 Agent 如何证明——是你本人说了&ldquo;同意&rdquo;。">MCP defines how agents call tools.<br>HumanLink defines how agents prove a human said yes.</p>
+
+    <div class="hero-cta-group">
+      <a href="#demo" class="btn-primary" data-en="&lt;span&gt;▶&lt;/span&gt; Watch Demo" data-zh="&lt;span&gt;▶&lt;/span&gt; 观看 Demo">
+        <span>▶</span> Watch Demo
+      </a>
+      <a href="#how" class="btn-secondary" data-en="See How →" data-zh="了解原理 →">
+        See How →
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== DIVIDER ==================== -->
+<div class="rule-ornate"><span class="rule-ornate-center" data-en="· the problem ·" data-zh="· 问题 ·">· the problem ·</span></div>
+
+<!-- ==================== PROBLEM ==================== -->
+<section id="problem">
+  <div class="section-label" data-en="The Problem" data-zh="问题">The Problem</div>
+  <h2 class="section-title" data-en="Agent actions today leave&lt;br&gt;no verifiable human trail." data-zh="Agent 替你做的每一件事，&lt;br&gt;都没有留下&ldquo;是你本人同意的&rdquo;证据。">Agent actions today leave<br>no verifiable human trail.</h2>
+
+  <!-- Block 1: 创世纪 — robot left, human right -->
+  <div class="problem-block">
+    <img class="figure-robot" src="人类和机器人立绘/创世纪-机器人.png" alt="">
+    <img class="figure-human" src="人类和机器人立绘/创世纪-人类.png" alt="">
+    <div class="problem-block-inner">
+      <div class="card-icon"><span class="material-icons">smart_toy</span></div>
+      <h3 data-en="Agent autonomy&lt;br&gt;without accountability." data-zh="Agent 自主行动，&lt;br&gt;无人为此负责。">Agent autonomy<br>without accountability.</h3>
+      <p data-en="Agents transfer funds, delete files, send emails — all on your behalf. But when things go wrong, there's no proof you ever said yes." data-zh="Agent 替你转账、收钱，一切都以你的名义进行。但出了问题，没有任何证据能证明你在那一刻作为真实的人类亲自许可过。">Agents transfer funds, delete files, send emails — all on your behalf. But when things go wrong, there's no proof you ever said yes.</p>
+    </div>
+  </div>
+
+  <!-- Block 2: 拾穗者 — robot right, human left -->
+  <div class="problem-block">
+    <img class="figure-robot" src="人类和机器人立绘/拾穗者-机器人.png" alt="">
+    <img class="figure-human" src="人类和机器人立绘/拾穗者-人类.png" alt="">
+    <div class="problem-block-inner">
+      <div class="card-icon"><span class="material-icons">description</span></div>
+      <h3 data-en="Platform logs&lt;br&gt;are self-serving." data-zh="平台日志，&lt;br&gt;只为平台自己服务。">Platform logs<br>are self-serving.</h3>
+      <p data-en="Operation logs are written by the platform itself. Users can't independently verify them. Regulators can't audit them. Courts won't trust them." data-zh="操作日志是平台自己写的——用户查不了，监管审不了，法庭也不认。">Operation logs are written by the platform itself. Users can't independently verify them. Regulators can't audit them. Courts won't trust them.</p>
+    </div>
+  </div>
+
+  <!-- Block 3: 苏格拉底 — robot left, human right -->
+  <div class="problem-block">
+    <img class="figure-robot" src="人类和机器人立绘/苏格拉底之死-机器人.png" alt="">
+    <img class="figure-human" src="人类和机器人立绘/苏格拉底之死-人类.png" alt="">
+    <div class="problem-block-inner">
+      <div class="card-icon"><span class="material-icons">lock_open</span></div>
+      <h3 data-en="Software confirmations&lt;br&gt;are forgeable." data-zh="软件层面的&ldquo;确认&rdquo;，&lt;br&gt;随时可以伪造。">Software confirmations<br>are forgeable.</h3>
+      <p data-en="UI clicks, session tokens, checkbox confirmations — all software artifacts that can be spoofed, replayed, or fabricated after the fact." data-zh="点了按钮、勾了同意框——这些全是软件生成的记录，都能被篡改、复制，甚至事后捏造。">UI clicks, session tokens, checkbox confirmations — all software artifacts that can be spoofed, replayed, or fabricated after the fact.</p>
+    </div>
+  </div>
+
+  <!-- Block 4: 大碗岛 — robot right, human left -->
+  <div class="problem-block">
+    <img class="figure-robot" src="人类和机器人立绘/大碗岛-机器人.png" alt="">
+    <img class="figure-human" src="人类和机器人立绘/大碗岛-人类.png" alt="">
+    <div class="problem-block-inner">
+      <div class="card-icon"><span class="material-icons">gavel</span></div>
+      <h3 data-en="Legal disputes&lt;br&gt;are unresolvable." data-zh="出了纠纷，&lt;br&gt;谁也说不清。">Legal disputes<br>are unresolvable.</h3>
+      <p data-en="&quot;I never authorized that transfer.&quot; Without cryptographic proof of physical human presence, there&apos;s no way to settle the dispute." data-zh="&ldquo;我从来没同意过那笔转账。&rdquo;——没有你亲手按下的物理证据，这种纠纷永远扯不清。">"I never authorized that transfer." Without cryptographic proof of physical human presence, there's no way to settle the dispute.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== DIVIDER ==================== -->
+<div class="rule-ornate"><span class="rule-ornate-center" data-en="· how it works ·" data-zh="· 工作原理 ·">· how it works ·</span></div>
+
+<!-- ==================== HOW IT WORKS ==================== -->
+<section class="how-section" id="how">
+  <div class="how-bg"></div>
+  <div class="how-veil"></div>
+
+  <div class="how-content">
+    <div class="section-label" data-en="How It Works" data-zh="工作原理">How It Works</div>
+    <h2 class="section-title" data-en="One press. One assertion.&lt;br&gt;One unforgeable record." data-zh="一次按压。一份证明。&lt;br&gt;谁都改不了，谁也造不了假。">One press. One assertion.<br>One unforgeable record.</h2>
+
+    <div class="steps-container">
+      <div class="step-card">
+        <div class="step-number">01</div>
+        <div class="step-content">
+          <h3 data-en="Agent triggers a high-risk action." data-zh="Agent 发起一笔高风险支付。">Agent triggers a high-risk action.</h3>
+          <p data-en="Your AI agent attempts a sensitive operation — a $5,000 Stripe refund, deleting critical files, or sending funds. The local AI Gateway (OpenClaw) intercepts it based on policy rules." data-zh="你的 AI Agent 要执行一笔敏感操作——比如 $5,000 的退款或转账。AI 网关（OpenClaw）自动识别风险，把操作拦下来。">Your AI agent attempts a sensitive operation — a $5,000 Stripe refund, deleting critical files, or sending funds. The local AI Gateway (OpenClaw) intercepts it based on policy rules.</p>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-number">02</div>
+        <div class="step-content">
+          <h3 data-en="HumanLink generates a cryptographic challenge." data-zh="HumanLink 生成一道验证。">HumanLink generates a cryptographic challenge.</h3>
+          <p data-en="A one-time challenge is created — binding the exact operation parameters, your device DID, a unique nonce, and a 30-second window. The agent never sees or touches this challenge." data-zh="系统自动锁定这笔操作的所有细节——金额、收款方、时间，打包成一道只能用一次、30 秒内过期的验证请求。Agent 全程碰不到。">A one-time challenge is created — binding the exact operation parameters, your device DID, a unique nonce, and a 30-second window. The agent never sees or touches this challenge.</p>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-number">03</div>
+        <div class="step-content">
+          <h3 data-en="You press your fingerprint. Done." data-zh="你按下指纹，搞定。">You press your fingerprint. Done.</h3>
+          <p data-en="Your HumanLink device verifies your biometric, signs with a hardware private key that never leaves the secure chip, and produces a HumanPresenceAssertion — verifiable by anyone, forgeable by no one." data-zh="HumanLink 设备确认是你本人，用锁在芯片里、永远取不出来的密钥给这笔操作签字——生成一份防伪授权记录，谁都能查，谁也造不了假。">Your HumanLink device verifies your biometric, signs with a hardware private key that never leaves the secure chip, and produces a HumanPresenceAssertion — verifiable by anyone, forgeable by no one.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== DIVIDER ==================== -->
+<div class="rule-ornate"><span class="rule-ornate-center" data-en="· before &amp; after ·" data-zh="· 前后对比 ·">· before & after ·</span></div>
+
+<!-- ==================== BEFORE / AFTER ==================== -->
+<section class="compare-section" id="compare">
+  <div class="section-label" data-en="Before &amp; After" data-zh="前后对比">Before & After</div>
+  <h2 class="section-title" data-en="From &quot;trust me&quot; logs&lt;br&gt;to cryptographic proof." data-zh="从平台说了算的日志，&lt;br&gt;到谁都能验的防伪证明。">From "trust me" logs<br>to cryptographic proof.</h2>
+
+  <div class="compare-grid">
+    <div class="compare-side before">
+      <span class="compare-tag" data-en="&lt;span class='material-icons' style='font-size:0.75rem'&gt;close&lt;/span&gt; Without HumanLink" data-zh="&lt;span class='material-icons' style='font-size:0.75rem'&gt;close&lt;/span&gt; 没有 HumanLink"><span class="material-icons" style="font-size:0.75rem">close</span> Without HumanLink</span>
+      <h3 data-en="Software-only authorization" data-zh="授权全靠软件">Software-only authorization</h3>
+      <ul class="compare-list">
+        <li data-en="&lt;span class='material-icons'&gt;close&lt;/span&gt;Platform-generated logs only" data-zh="&lt;span class='material-icons'&gt;close&lt;/span&gt;日志是平台自己写的"><span class="material-icons">close</span>Platform-generated logs only</li>
+        <li data-en="&lt;span class='material-icons'&gt;close&lt;/span&gt;UI clicks as &quot;proof&quot; of consent" data-zh="&lt;span class='material-icons'&gt;close&lt;/span&gt;点个按钮就算&ldquo;同意&rdquo;"><span class="material-icons">close</span>UI clicks as "proof" of consent</li>
+        <li data-en="&lt;span class='material-icons'&gt;close&lt;/span&gt;No biometric presence verification" data-zh="&lt;span class='material-icons'&gt;close&lt;/span&gt;不验证操作时是否有人在场"><span class="material-icons">close</span>No biometric presence verification</li>
+        <li data-en="&lt;span class='material-icons'&gt;close&lt;/span&gt;Disputes become he-said-she-said" data-zh="&lt;span class='material-icons'&gt;close&lt;/span&gt;出了事各执一词"><span class="material-icons">close</span>Disputes become he-said-she-said</li>
+        <li data-en="&lt;span class='material-icons'&gt;close&lt;/span&gt;Agents can be hijacked silently" data-zh="&lt;span class='material-icons'&gt;close&lt;/span&gt;Agent 被劫持了你都不知道"><span class="material-icons">close</span>Agents can be hijacked silently</li>
+      </ul>
+    </div>
+    <div class="compare-side after">
+      <span class="compare-tag" data-en="&lt;span class='material-icons' style='font-size:0.75rem'&gt;check_circle&lt;/span&gt; With HumanLink" data-zh="&lt;span class='material-icons' style='font-size:0.75rem'&gt;check_circle&lt;/span&gt; 使用 HumanLink"><span class="material-icons" style="font-size:0.75rem">check_circle</span> With HumanLink</span>
+      <h3 data-en="Cryptographic human proof" data-zh="防伪人类在场证明">Cryptographic human proof</h3>
+      <ul class="compare-list">
+        <li data-en="&lt;span class='material-icons'&gt;check_circle&lt;/span&gt;Hardware-signed assertion per action" data-zh="&lt;span class='material-icons'&gt;check_circle&lt;/span&gt;每笔操作都有硬件签发的防伪授权记录"><span class="material-icons">check_circle</span>Hardware-signed assertion per action</li>
+        <li data-en="&lt;span class='material-icons'&gt;check_circle&lt;/span&gt;Physical biometric confirmation" data-zh="&lt;span class='material-icons'&gt;check_circle&lt;/span&gt;必须本人指纹确认才能执行"><span class="material-icons">check_circle</span>Physical biometric confirmation</li>
+        <li data-en="&lt;span class='material-icons'&gt;check_circle&lt;/span&gt;Operation-bound, non-reusable proof" data-zh="&lt;span class='material-icons'&gt;check_circle&lt;/span&gt;一次授权只对一笔操作有效，用完即废"><span class="material-icons">check_circle</span>Operation-bound, non-reusable proof</li>
+        <li data-en="&lt;span class='material-icons'&gt;check_circle&lt;/span&gt;Independently verifiable by any party" data-zh="&lt;span class='material-icons'&gt;check_circle&lt;/span&gt;任何第三方都能独立验证"><span class="material-icons">check_circle</span>Independently verifiable by any party</li>
+        <li data-en="&lt;span class='material-icons'&gt;check_circle&lt;/span&gt;On-chain audit trail" data-zh="&lt;span class='material-icons'&gt;check_circle&lt;/span&gt;全程留痕，链上可查"><span class="material-icons">check_circle</span>On-chain audit trail</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== DIVIDER ==================== -->
+<div class="rule-ornate"><span class="rule-ornate-center" data-en="· live demo ·" data-zh="· 实时 Demo ·">· live demo ·</span></div>
+
+<!-- ==================== LIVE DEMO — CHAT BUBBLES ==================== -->
+<section class="demo-section" id="demo">
+  <div class="section-label" data-en="Live Demo" data-zh="实时 Demo">Live Demo</div>
+  <h2 class="section-title" data-en="Agent requests a&lt;br&gt;$5,000 Stripe refund." data-zh="Agent 请求一笔&lt;br&gt;$5,000 的 Stripe 退款。">Agent requests a<br>$5,000 Stripe refund.</h2>
+  <p style="text-align:center;color:var(--text-secondary);margin:-40px auto 40px;max-width:500px;font-size:0.95rem;line-height:1.6;" data-en="Watch how OpenClaw intercepts the high-risk operation and HumanLink secures it with physical human authorization." data-zh="看看 AI 网关怎么拦截这笔高风险操作，HumanLink 又是怎么用一次指纹按压完成授权的。">Watch how OpenClaw intercepts the high-risk operation and HumanLink secures it with physical human authorization.</p>
+
+  <div class="demo-chat">
+    <!-- User -->
+    <div class="chat-bubble from-user">
+      <div class="bubble-avatar user">U</div>
+      <div class="bubble-body" data-en="Refund $5,000 to charge ch_3PzN for customer Alice" data-zh="为客户 Alice 退款 $5,000，对应收费 ch_3PzN">Refund $5,000 to charge ch_3PzN for customer Alice</div>
+    </div>
+
+    <!-- Agent -->
+    <div class="chat-bubble from-system">
+      <div class="bubble-avatar agent">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="2" y="3.5" width="10" height="7" rx="2.5" stroke="currentColor" stroke-width="1.2"/><circle cx="5.5" cy="7" r="1" fill="currentColor"/><circle cx="8.5" cy="7" r="1" fill="currentColor"/></svg>
+      </div>
+      <div class="bubble-body" data-en="&lt;span class='bubble-label'&gt;Agent&lt;/span&gt;Calling stripe.create_refund(ch_3PzN, 5000, USD)..." data-zh="&lt;span class='bubble-label'&gt;Agent&lt;/span&gt;正在调用 stripe.create_refund(ch_3PzN, 5000, USD)...">
+        <span class="bubble-label">Agent</span>
+        Calling stripe.create_refund(ch_3PzN, 5000, USD)...
+      </div>
+    </div>
+
+    <!-- Gateway warning -->
+    <div class="chat-bubble from-system warn">
+      <div class="bubble-avatar gateway">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1.5L13 11.5H1L7 1.5Z" stroke="currentColor" stroke-width="1.2"/></svg>
+      </div>
+      <div class="bubble-body" data-en="&lt;span class='bubble-label'&gt;OpenClaw&lt;/span&gt;&lt;strong&gt;High-risk operation intercepted.&lt;/strong&gt;&lt;br&gt;Refund $5,000 exceeds $500 threshold.&lt;br&gt;Requires physical human authorization via HumanLink." data-zh="&lt;span class='bubble-label'&gt;OpenClaw&lt;/span&gt;&lt;strong&gt;高风险操作已拦截。&lt;/strong&gt;&lt;br&gt;退款 $5,000 超过 $500 阈值。&lt;br&gt;需要通过 HumanLink 进行人类授权。">
+        <span class="bubble-label">OpenClaw</span>
+        <strong>High-risk operation intercepted.</strong><br>
+        Refund $5,000 exceeds $500 threshold.<br>
+        Requires physical human authorization via HumanLink.
+      </div>
+    </div>
+
+    <!-- HumanLink challenge -->
+    <div class="chat-bubble from-system">
+      <div class="bubble-avatar humanlink">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2L11 4.5V8.5C11 11 7 13 7 13C7 13 3 11 3 8.5V4.5L7 2Z" stroke="currentColor" stroke-width="1.2"/></svg>
+      </div>
+      <div class="bubble-body" data-en="&lt;span class='bubble-label'&gt;HumanLink&lt;/span&gt;Challenge generated. Awaiting fingerprint on device.&lt;div class='fp-inline'&gt;&lt;div class='fp-circle'&gt;&lt;span class='material-icons'&gt;fingerprint&lt;/span&gt;&lt;/div&gt;&lt;span style='font-size:0.82rem;color:var(--text-muted)'&gt;Press to authorize...&lt;/span&gt;&lt;/div&gt;" data-zh="&lt;span class='bubble-label'&gt;HumanLink&lt;/span&gt;验证已生成。等待设备上的指纹确认。&lt;div class='fp-inline'&gt;&lt;div class='fp-circle'&gt;&lt;span class='material-icons'&gt;fingerprint&lt;/span&gt;&lt;/div&gt;&lt;span style='font-size:0.82rem;color:var(--text-muted)'&gt;请按压以授权...&lt;/span&gt;&lt;/div&gt;">
+        <span class="bubble-label">HumanLink</span>
+        Challenge generated. Awaiting fingerprint on device did:key:z6Mk...7a3f
+        <div class="fp-inline">
+          <div class="fp-circle"><span class="material-icons">fingerprint</span></div>
+          <span style="font-size:0.82rem;color:var(--text-muted)">Press to authorize...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- HumanLink verified -->
+    <div class="chat-bubble from-system success">
+      <div class="bubble-avatar humanlink">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2L11 4.5V8.5C11 11 7 13 7 13C7 13 3 11 3 8.5V4.5L7 2Z" stroke="currentColor" stroke-width="1.2"/></svg>
+      </div>
+      <div class="bubble-body" data-en="&lt;span class='bubble-label'&gt;HumanLink&lt;/span&gt;&lt;span class='material-icons' style='font-size:0.9rem;vertical-align:middle;color:var(--green-light)'&gt;check_circle&lt;/span&gt; Biometric match (score: 188)&lt;br&gt;&lt;span class='material-icons' style='font-size:0.9rem;vertical-align:middle;color:var(--green-light)'&gt;check_circle&lt;/span&gt; ECDSA-P256 signature verified&lt;br&gt;&lt;span class='material-icons' style='font-size:0.9rem;vertical-align:middle;color:var(--green-light)'&gt;check_circle&lt;/span&gt; Assertion valid — 10/10 checks passed" data-zh="&lt;span class='bubble-label'&gt;HumanLink&lt;/span&gt;&lt;span class='material-icons' style='font-size:0.9rem;vertical-align:middle;color:var(--green-light)'&gt;check_circle&lt;/span&gt; 指纹匹配通过&lt;br&gt;&lt;span class='material-icons' style='font-size:0.9rem;vertical-align:middle;color:var(--green-light)'&gt;check_circle&lt;/span&gt; 硬件签名验证通过&lt;br&gt;&lt;span class='material-icons' style='font-size:0.9rem;vertical-align:middle;color:var(--green-light)'&gt;check_circle&lt;/span&gt; 授权有效——10/10 项检查全部通过">
+        <span class="bubble-label">HumanLink</span>
+        <span class="material-icons" style="font-size:0.9rem;vertical-align:middle;color:var(--green-light)">check_circle</span> Biometric match (score: 188)<br>
+        <span class="material-icons" style="font-size:0.9rem;vertical-align:middle;color:var(--green-light)">check_circle</span> ECDSA-P256 signature verified<br>
+        <span class="material-icons" style="font-size:0.9rem;vertical-align:middle;color:var(--green-light)">check_circle</span> Assertion valid — 10/10 checks passed
+      </div>
+    </div>
+
+    <!-- Stripe result -->
+    <div class="chat-bubble from-system success">
+      <div class="bubble-avatar stripe">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1.5" y="3.5" width="11" height="7" rx="1.5" stroke="currentColor" stroke-width="1.1"/><line x1="1.5" y1="6.5" x2="12.5" y2="6.5" stroke="currentColor" stroke-width="1.1"/></svg>
+      </div>
+      <div class="bubble-body" data-en="&lt;span class='bubble-label'&gt;Stripe&lt;/span&gt;&lt;strong style='color:var(--green-light)'&gt;Refund re_1Px7... created.&lt;/strong&gt;&lt;br&gt;$5,000.00 returned to customer Alice." data-zh="&lt;span class='bubble-label'&gt;Stripe&lt;/span&gt;&lt;strong style='color:var(--green-light)'&gt;退款 re_1Px7... 已创建。&lt;/strong&gt;&lt;br&gt;已向客户 Alice 退还 $5,000.00。">
+        <span class="bubble-label">Stripe</span>
+        <strong style="color:var(--green-light)">Refund re_1Px7... created.</strong><br>
+        $5,000.00 returned to customer Alice.
+      </div>
+    </div>
+
+    <!-- Assertion -->
+    <div class="chat-bubble from-system">
+      <div class="bubble-avatar humanlink">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2L11 4.5V8.5C11 11 7 13 7 13C7 13 3 11 3 8.5V4.5L7 2Z" stroke="currentColor" stroke-width="1.2"/></svg>
+      </div>
+      <div class="bubble-body" style="font-size:0.82rem;color:var(--text-muted);" data-en="Assertion ID: urn:uuid:550e8400-e29b-41d4...&amp;nbsp;&amp;nbsp;&lt;br&gt;Audit record written to ~/.humanlink/audit.log" data-zh="审计记录已写入，链上可查。">
+        Assertion ID: urn:uuid:550e8400-e29b-41d4...&nbsp;&nbsp;<br>
+        Audit record written to ~/.humanlink/audit.log
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== CTA ==================== -->
+<section class="cta-section">
+  <div class="cta-card">
+    <div class="cta-blob-1"></div>
+    <div class="cta-blob-2"></div>
+    <h2 data-en="Ready to try it?" data-zh="准备好体验了吗？">Ready to try it?</h2>
+    <p data-en="Plug in the HumanLink device, launch the local demo, and experience cryptographic human authorization in action." data-zh="插入 HumanLink，亲手按下那一下——让 Agent 再也不能替你做主。">Plug in the HumanLink device, launch the local demo, and experience cryptographic human authorization in action.</p>
+    <a href="humanlink-demo.html" class="btn-primary" data-en="Launch Live Demo →" data-zh="启动 Demo →">Launch Live Demo →</a>
+  </div>
+</section>
+
+<!-- ==================== FOOTER ==================== -->
+<footer>
+  <p data-en="HumanLink Protocol v0.3 · Built for the Agent Era" data-zh="HumanLink Protocol v0.3 · 为 Agent 时代而生">HumanLink Protocol v0.3 · Built for the Agent Era</p>
+  <p style="margin-top:8px;" data-en="&lt;a href='#'&gt;GitHub&lt;/a&gt; &amp;nbsp;·&amp;nbsp; &lt;a href='#'&gt;Docs&lt;/a&gt; &amp;nbsp;·&amp;nbsp; &lt;a href='#'&gt;Protocol Spec&lt;/a&gt;" data-zh="&lt;a href='#'&gt;GitHub&lt;/a&gt; &amp;nbsp;·&amp;nbsp; &lt;a href='#'&gt;文档&lt;/a&gt; &amp;nbsp;·&amp;nbsp; &lt;a href='#'&gt;协议规范&lt;/a&gt;"><a href="#">GitHub</a> &nbsp;·&nbsp; <a href="#">Docs</a> &nbsp;·&nbsp; <a href="#">Protocol Spec</a></p>
+</footer>
+
+<!-- ==================== GSAP ==================== -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+// ── Utility: split text into individual chars ──
+function splitText(el) {
+  const nodes = Array.from(el.childNodes);
+  el.innerHTML = '';
+  nodes.forEach(node => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      node.textContent.split('').forEach(ch => {
+        const span = document.createElement('span');
+        span.className = 'split-char';
+        span.style.display = 'inline-block';
+        span.textContent = ch === ' ' ? '\u00A0' : ch;
+        el.appendChild(span);
+      });
+    } else {
+      el.appendChild(node.cloneNode(true));
+    }
+  });
+  return el.querySelectorAll('.split-char');
+}
+
+// ── Hero ──
+const heroTL = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+gsap.from('.hero-bg', { scale: 1.12, duration: 10, ease: 'power1.out' });
+
+gsap.to('.hero-bg', {
+  yPercent: 20,
+  ease: 'none',
+  scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true }
+});
+
+const heroTitle = document.querySelector('.hero h1');
+heroTitle.style.visibility = 'visible';
+const chars = splitText(heroTitle);
+
+heroTL
+  .from(chars, {
+    opacity: 0, y: 40, rotateX: -60,
+    stagger: 0.025, duration: 0.8,
+    ease: 'back.out(1.4)', delay: 0.8
+  })
+  .from('.hero p', { opacity: 0, y: 30, duration: 0.8 }, '-=0.2')
+  .from('.hero-cta-group', { opacity: 0, y: 30, duration: 0.8 }, '-=0.4');
+
+// ── Nav entrance (delayed to be more visible) ──
+gsap.from('nav', {
+  y: -40, opacity: 0, duration: 1, ease: 'power2.out', delay: 0.3
+});
+
+// ── Section labels & titles ──
+gsap.utils.toArray('.section-label, .section-title').forEach(el => {
+  gsap.from(el, {
+    opacity: 0, y: 30, duration: 0.8, ease: 'power2.out',
+    scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' }
+  });
+});
+
+// ── Ornate dividers ──
+gsap.utils.toArray('.rule-ornate').forEach(el => {
+  gsap.from(el, {
+    scaleX: 0, opacity: 0, duration: 1, ease: 'power2.inOut',
+    scrollTrigger: { trigger: el, start: 'top 90%', toggleActions: 'play none none none' }
+  });
+});
+
+// ── Problem blocks: robot↔human scroll transition ──
+// Movement logic (all blocks follow the same pattern):
+//   Robot:  starts at its side (opaque) → slides toward center → fades out at center
+//   Human:  starts at center (transparent) → slides toward opposite side → fades in fully
+//
+// Odd blocks (0,2):  robot starts LEFT  → slides RIGHT to center → human appears, slides to RIGHT
+// Even blocks (1,3): robot starts RIGHT → slides LEFT to center  → human appears, slides to LEFT
+
+document.querySelectorAll('.problem-block').forEach((block, i) => {
+  const robot = block.querySelector('.figure-robot');
+  const human = block.querySelector('.figure-human');
+  const robotStartsLeft = (i % 2 === 0); // blocks 0,2: robot on left; blocks 1,3: robot on right
+
+  // Per-block offsets: [robotStart, humanEnd]
+  // Block 0 创世纪:   robot left -350, human right +280
+  // Block 1 拾穗者:   robot right further out, human left further out
+  // Block 2 苏格拉底: robot left further out, human right further out
+  // Block 3 大碗岛:   robot right further out, human left further out
+  const offsets = [
+    { robotStart: -350, humanEnd: 280 },   // 创世纪
+    { robotStart: 420,  humanEnd: -420 },   // 拾穗者: more spread
+    { robotStart: -420, humanEnd: 420 },    // 苏格拉底: more spread
+    { robotStart: 420,  humanEnd: -420 },   // 大碗岛: more spread
+  ];
+  const robotStartX = offsets[i].robotStart;
+  const robotEndX   = 0;
+  const humanStartX = 0;
+  const humanEndX   = offsets[i].humanEnd;
+
+  // Initial state (yPercent: -50 replaces CSS translateY(-50%) since GSAP owns transforms)
+  gsap.set(robot, { left: '50%', xPercent: -50, yPercent: -50, x: robotStartX, opacity: 1 });
+  const mirrorX = (i === 0) ? -1 : 1;
+  gsap.set(human, { left: '50%', xPercent: -50, yPercent: -50, x: humanStartX, opacity: 0, scaleX: mirrorX });
+
+  // ScrollTrigger scrub timeline
+  // start: card title reaches visual center (~55% viewport) → animation begins
+  // end: card in upper portion (~25% viewport) → animation done
+  const tl = gsap.timeline({
+    scrollTrigger: {
+      trigger: block,
+      start: 'top 55%',
+      end: 'top -20%',
+      scrub: 0.5,
+    }
+  });
+
+  // Phase 1: Robot slides to center, fading out completely
+  tl.to(robot, {
+    x: robotEndX,
+    opacity: 0,
+    duration: 0.5,
+    ease: 'power1.inOut'
+  })
+  // Phase 2: Human appears AFTER robot is gone — no overlap
+  .to(human, {
+    x: humanEndX,
+    opacity: 1,
+    duration: 0.5,
+    ease: 'power1.inOut'
+  });
+
+  // Card inner fade in
+  gsap.from(block.querySelector('.problem-block-inner'), {
+    opacity: 0, y: 40, duration: 0.8, ease: 'power2.out',
+    scrollTrigger: { trigger: block, start: 'top 75%', toggleActions: 'play none none none' }
+  });
+});
+
+// ── How It Works: background zoom ──
+gsap.to('.how-bg', {
+  scale: 1.2,
+  ease: 'none',
+  scrollTrigger: { trigger: '.how-section', start: 'top bottom', end: 'bottom top', scrub: true }
+});
+
+// ── Step cards stagger ──
+gsap.to('.step-card', {
+  opacity: 1, y: 0, duration: 0.7, ease: 'back.out(1.4)', stagger: 0.15,
+  scrollTrigger: { trigger: '.steps-container', start: 'top 80%', toggleActions: 'play none none none' }
+});
+
+// ── Comparison slide in ──
+gsap.from('.compare-side.before', {
+  x: -60, opacity: 0, duration: 0.8, ease: 'power2.out',
+  scrollTrigger: { trigger: '.compare-grid', start: 'top 80%', toggleActions: 'play none none none' }
+});
+gsap.from('.compare-side.after', {
+  x: 60, opacity: 0, duration: 0.8, ease: 'power2.out',
+  scrollTrigger: { trigger: '.compare-grid', start: 'top 80%', toggleActions: 'play none none none' }
+});
+
+// ── Demo chat bubbles: scroll-triggered stagger ──
+gsap.to('.chat-bubble', {
+  opacity: 1, y: 0, duration: 0.5, stagger: 0.3, ease: 'power2.out',
+  scrollTrigger: { trigger: '.demo-chat', start: 'top 80%', toggleActions: 'play none none none' }
+});
+
+// ── CTA scale up ──
+gsap.from('.cta-card', {
+  scale: 0.95, opacity: 0, duration: 0.8, ease: 'power2.out',
+  scrollTrigger: { trigger: '.cta-section', start: 'top 85%', toggleActions: 'play none none none' }
+});
+
+// ── Smooth scroll ──
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', function(e) {
+    e.preventDefault();
+    const target = document.querySelector(this.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+
+// ── Language toggle ──
+function toggleLang() {
+  const html = document.documentElement;
+  const current = html.getAttribute('lang') || 'en';
+  const next = current === 'en' ? 'zh' : 'en';
+  html.setAttribute('lang', next);
+
+  document.querySelectorAll('[data-en]').forEach(el => {
+    el.innerHTML = el.getAttribute('data-' + next);
+  });
+
+  const btn = document.querySelector('.lang-toggle');
+  btn.innerHTML = next === 'en'
+    ? '<span class="active">EN</span> | 中'
+    : 'EN | <span class="active">中</span>';
+}
+</script>
+
+</body>
+</html>
